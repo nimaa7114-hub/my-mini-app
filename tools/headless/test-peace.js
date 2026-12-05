@@ -1,0 +1,12 @@
+const { createCtx, vm } = require('./load.js');
+const ctx = createCtx(); const run = s => vm.runInContext(s, ctx);
+run("UI.startGame('br')"); run("UI.advance(2)");
+const P=(l,c)=>{try{const r=run(c);console.log(l,typeof r==='string'?r:JSON.stringify(r))}catch(e){console.log(l,'ERR',e.stack.split('\n').slice(0,6).join('|'))}};
+P('wars', "['in|pk','kr|kp','tr|gr'].map(k=>{const [a,b]=k.split('|');const w=Dip.declareWar(a,b,{reason:'test'});return k+':'+(w?w.id:'fail')}).join(' ')");
+P('age 14 months', "(()=>{for(let i=0;i<7;i++){gameState.over=false;UI.advance(2)}return Dip.activeWars().map(w=>w.a+'>'+w.b+' age'+Dip.monthsAt(w)+' ex:'+Math.round((w.ex[w.a]||0)*100)+'/'+Math.round((w.ex[w.b]||0)*100)).join(' | ')})()");
+P('evaluate variants in|pk (pk decides)', `(()=>{const w=Dip.warBetween('in','pk');if(!w)return 'no war';const rev=Dip.revenueOf('pk');return ['none','pay','receive'].map(rep=>{const amt=rep==='none'?0:+(rev*0.4).toFixed(3);const ev=Dip.evaluate('in','pk','peace',{rep,amount:amt});return rep+' amt'+amt+' -> score '+ev.score+' need '+ev.need+' accept '+ev.accept+' ['+ev.factors.slice(0,3).map(f=>f.fa+':'+f.v).join('; ')+']'}).join('\\n')})()`);
+P('standing', "['in|pk','kr|kp'].map(k=>{const [a,b]=k.split('|');const w=Dip.warBetween(a,b);return k+' standing(a vs b)='+(w?WarPlus.standing(a,b,w).toFixed(2):'-')}).join(' ')");
+// apply each variant on a distinct war and verify transfers
+P('apply none (tr|gr)', `(()=>{const t=g=>Military.nodeOf(gameState,g).t;const a0=t('tr'),b0=t('gr');const r=Dip.act('tr','gr','peace',{rep:'none',amount:0});return {accepted:r.accepted,msg:r.msg,dA:+(t('tr')-a0).toFixed(3),dB:+(t('gr')-b0).toFixed(3),war:Dip.atWar('tr','gr')}})()`);
+P('apply pay (kr pays kp)', `(()=>{const t=g=>Military.nodeOf(gameState,g).t;const a0=t('kr'),b0=t('kp');const amt=+(Math.min(t('kr')*0.2,Dip.revenueOf('kp')*0.3)).toFixed(3);const r=Dip.act('kr','kp','peace',{rep:'pay',amount:amt});return {amt,accepted:r.accepted,msg:r.msg,dPayer:+(t('kr')-a0).toFixed(3),dPayee:+(t('kp')-b0).toFixed(3),war:Dip.atWar('kr','kp'),score:r.score,need:r.need,prestige:JSON.stringify(Strat.S().prestige)}})()`);
+P('apply receive (in demands from pk)', `(()=>{const t=g=>Military.nodeOf(gameState,g).t;const a0=t('in'),b0=t('pk');const amt=+(Math.min(t('pk')*0.2,Dip.revenueOf('pk')*0.3)).toFixed(3);const r=Dip.act('in','pk','peace',{rep:'receive',amount:amt});return {amt,accepted:r.accepted,msg:r.msg,dDemander:+(t('in')-a0).toFixed(3),dPayer:+(t('pk')-b0).toFixed(3),war:Dip.atWar('in','pk'),score:r.score,need:r.need}})()`);

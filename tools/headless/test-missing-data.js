@@ -1,0 +1,7 @@
+const { createCtx, vm } = require('./load.js');
+const ctx = createCtx(); const run = s => vm.runInContext(s, ctx);
+run("UI.startGame('ir')");
+const P=(l,c)=>{try{console.log(l,run(c))}catch(e){console.log(l,'ERR',e.stack.split('\n').slice(0,4).join('|'))}};
+P('kp/va start', "['kp','va','er','sy','cu','mc'].map(i=>{const n=Military.nodeOf(gameState,i);return i+' enabled='+n.eco.enabled+' gdp='+n.c.gdp+' g='+n.c.economicGrowth+' infl='+n.c.inflation+' t='+(n.t&&n.t.toFixed(3))+' ready='+Military.ready(n)}).join('\\n')");
+P('10y', "(()=>{for(let i=0;i<10;i++){gameState.over=false;UI.advance(12)}const bad=[];['kp','va','er','sy','cu','mc'].forEach(i=>{const n=Military.nodeOf(gameState,i);const lb=n.eco.lastBudget;const vals={gdp:n.c.gdp,g:n.c.economicGrowth,infl:n.c.inflation,u:n.c.unemployment,t:n.t,debt:n.eco.debt,rev:lb&&lb.revenue,sp:lb&&lb.spending,sat:n.eco.satisfaction};Object.entries(vals).forEach(([k,v])=>{if(typeof v!=='number'||!isFinite(v)||(k!=='g'&&k!=='infl'&&v<0))bad.push(i+'.'+k+'='+v)});console.log(i,JSON.stringify(Object.fromEntries(Object.entries(vals).map(([k,v])=>[k,typeof v==='number'?+v.toFixed(3):v]))))});const s=JSON.stringify(gameState.world);return 'bad='+JSON.stringify(bad)+' NaN/undefined in world json: '+/NaN|undefined/.test(s)})()");
+P('market ok', "(()=>{const M=gameState.market;return 'market stocks/commodities fine: '+Object.keys(M).length+' keys'})()");

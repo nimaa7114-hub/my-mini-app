@@ -4,58 +4,207 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>شبیه‌ساز مدیریت کشور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-<main id="app">
-  <section id="screen-select" class="screen active">
-    <header class="hero">
-      <h1>کدام کشور را اداره می‌کنی؟</h1>
-      <p>۳۰ کشور، با داده‌های اقتصادی ۲۰۲۵</p>
-    </header>
-    <div id="country-list" class="country-list"></div>
+<div id="app">
+
+  <!-- 1. Start -->
+  <section id="screen-start" class="screen active">
+    <div class="start">
+      <svg class="globe" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52"/><ellipse cx="60" cy="60" rx="22" ry="52"/>
+        <ellipse cx="60" cy="60" rx="52" ry="20"/><path d="M8 60h104M60 8v104"/>
+      </svg>
+      <h1>شبیه‌ساز مدیریت کشور</h1>
+      <p>یکی از ۱۹۵ کشور جهان را انتخاب کن و اقتصادش را سال به سال پیش ببر.</p>
+      <button id="btn-start" class="btn primary big">شروع بازی</button>
+      <small class="ver">نسخه ۰٫۱۴٫۰</small>
+    </div>
   </section>
 
-  <section id="screen-game" class="screen">
-    <header class="country-head">
-      <span id="c-flag" class="flag"></span>
-      <div><h1 id="c-name"></h1><p id="c-capital"></p></div>
-      <span id="date" class="date"></span>
+  <!-- 2. Country selection -->
+  <section id="screen-select" class="screen">
+    <header class="select-head">
+      <h2>انتخاب کشور</h2>
+      <p><b>۱۹۵</b> کشور · <span id="shown-count"></span> نمایش داده می‌شود</p>
+      <input id="search" type="search" placeholder="جستجو: ایران، Iran …" autocomplete="off">
+      <div id="chips" class="chips"></div>
     </header>
+    <div id="grid" class="grid"></div>
+    <p id="empty" class="empty" hidden>کشوری با این مشخصات پیدا نشد.</p>
+    <div id="pick-bar" class="pick-bar" hidden>
+      <div id="pick-info" class="pick-info"></div>
+      <button id="btn-pick" class="btn primary">ورود به بازی</button>
+    </div>
+  </section>
 
-    <div id="stats" class="stats"></div>
-
-    <h2>نقشه جهان</h2>
-    <div class="map-wrap">
-      <div id="map"></div>
-      <div class="map-ctrl">
-        <button id="zoom-in" aria-label="بزرگ‌نمایی">+</button>
-        <button id="zoom-out" aria-label="کوچک‌نمایی">−</button>
+  <!-- Ranking of all 195 countries -->
+  <section id="screen-rank" class="screen">
+    <header class="topbar">
+      <button id="rank-back" class="icon-btn" aria-label="بازگشت">→</button>
+      <h2 class="rank-title">🏆 رتبه‌بندی کشورها</h2>
+    </header>
+    <div class="rank-wrap">
+      <div class="rank-tools">
+        <input id="rank-search" type="search" placeholder="جستجوی کشور…" autocomplete="off">
+        <button id="rank-me-btn" class="chip">📍 کشور من</button>
+        <button id="rank-combined" class="chip">⚖️ ترکیبی</button>
       </div>
+      <div id="rank-weights" class="card-box" hidden></div>
+      <div id="rank-me" class="rank-me"></div>
+      <div id="rank-scroll" class="rank-scroll">
+        <table class="rank-table"><thead id="rank-head"></thead><tbody id="rank-body"></tbody></table>
+      </div>
+      <p class="rank-legend muted">فلش فقط جهت مرتب‌سازی است، نه بهتر یا بدتر بودن: ↓ از کم به زیاد · ↑ از زیاد به کم</p>
     </div>
-
-    <h2>گذر زمان</h2>
-    <div class="time-panel">
-      <button class="btn" data-months="6">۶ ماه</button>
-      <button class="btn" data-months="12">۱ سال</button>
-      <button class="btn" data-months="24">۲ سال</button>
-    </div>
-
-    <h2>اخبار</h2>
-    <ul id="news-list" class="news"></ul>
   </section>
-</main>
 
-<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <!-- 3. Game -->
+  <section id="screen-game" class="screen">
+    <header class="topbar">
+      <span id="top-date" class="date"></span>
+      <button id="btn-rank" class="rank-btn">🏆 رتبه‌بندی</button>
+      <button id="btn-sound" class="icon-btn" aria-label="تنظیمات صدا" title="تنظیمات صدا">🔊</button>
+      <button id="btn-reset" class="icon-btn" aria-label="بازی جدید" title="بازی جدید">⟲</button>
+    </header>
+
+    <div class="panel active" id="tab-home">
+      <div class="hero">
+        <div id="hero-flag" class="hero-flag"></div>
+        <h1 id="hero-name"></h1>
+        <p id="hero-capital"></p>
+        <span id="hero-status" class="status"></span>
+        <div id="hero-situation" class="situation" hidden></div>
+      </div>
+      <div id="live-news" class="live" role="marquee" aria-label="اخبار زنده" title="اخبار زنده · برای دیدن همه‌ی اخبار لمس کنید">
+        <b class="live-tag"><span class="live-dot"></span>اخبار زنده</b>
+        <div class="live-view"><div id="live-track" class="live-track"></div></div>
+      </div>
+      <div class="card-box time-box">
+        <h3 id="time-title">گذر زمان</h3>
+        <p id="time-date" class="muted"></p>
+        <div class="time-grid" id="time-grid">
+          <button class="time-btn" data-months="2"><b>۲</b><span>ماه</span></button>
+          <button class="time-btn" data-months="6"><b>۶</b><span>ماه</span></button>
+          <button class="time-btn" data-months="12"><b>۱</b><span>سال</span></button>
+        </div>
+        <div id="op-time" hidden></div>
+      </div>
+      <div id="gov-card" class="card-box gov-card" hidden></div>
+      <div id="spy-home"></div>
+      <p id="data-note" class="note" hidden>داده‌های اقتصادی این کشور هنوز تکمیل نشده است؛ گذر زمان فقط تاریخ را جلو می‌برد.</p>
+      <div id="stats" class="stats"></div>
+      <div id="buildings" class="card-box buildings"></div>
+      <div id="rivals" class="card-box rivals"></div>
+    </div>
+
+    <div class="panel" id="tab-map">
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div id="map-chip" class="map-chip"></div>
+        <div class="map-ctrl">
+          <button id="zoom-in" aria-label="بزرگ‌نمایی">+</button>
+          <button id="zoom-out" aria-label="کوچک‌نمایی">−</button>
+        </div>
+      </div>
+      <div id="map-legend" class="map-legend"></div>
+      <div id="map-info" class="card-box"></div>
+    </div>
+
+    <div class="panel" id="tab-economy"></div>
+
+    <div class="panel" id="tab-diplomacy"><div id="dip-root"></div></div>
+
+    <div class="panel" id="tab-news">
+      <div id="news-cats" class="ncats" role="tablist" aria-label="دسته‌بندی اخبار"></div>
+      <p id="news-filter" class="nfilter" hidden></p>
+      <ul id="news-list" class="news"></ul>
+    </div>
+
+    <div class="panel" id="tab-market"></div>
+
+    <div class="panel" id="tab-war"></div>
+
+    <nav class="nav" id="nav">
+      <button data-tab="home" class="active"><i>🏠</i><span>کشور</span></button>
+      <button data-tab="economy"><i>📊</i><span>اقتصاد</span></button>
+      <button data-tab="map"><i>🌍</i><span>نقشه</span></button>
+      <button data-tab="war"><i>🎖️</i><span>نظامی</span></button>
+      <button data-tab="diplomacy"><i>🤝</i><span>دیپلماسی</span></button>
+      <button data-tab="news"><i>📰</i><span>اخبار</span></button>
+      <button data-tab="market"><i>🌐</i><span>بازار جهانی</span></button>
+    </nav>
+  </section>
+</div>
+
+<!-- Modals -->
+<div id="modal-confirm" class="modal hidden" role="dialog" aria-modal="true">
   <div class="modal-box">
-    <h2 id="modal-title"></h2>
-    <ul id="modal-rows" class="report"></ul>
-    <button id="modal-close" class="btn primary">ادامه</button>
+    <div id="confirm-flag" class="hero-flag small"></div>
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text" class="muted"></p>
+    <div class="row">
+      <button id="confirm-no" class="btn">انصراف</button>
+      <button id="confirm-yes" class="btn primary">تأیید و شروع</button>
+    </div>
+  </div>
+</div>
+<div id="modal-trade" class="modal sheet hidden" role="dialog" aria-modal="true">
+  <div class="modal-box" id="trade-box"></div>
+</div>
+<div id="modal-dip" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box dp-modal"></div>
+</div>
+<div id="modal-audio" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box" id="audio-box"></div>
+</div>
+<div id="modal-report" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h2 id="report-title"></h2>
+    <div id="report-rows" class="report"></div>
+    <button id="report-close" class="btn primary wide">ادامه</button>
   </div>
 </div>
 
 <script src="data/countries.js"></script>
+<script src="data/military-data.js"></script>
+<script src="data/arms-data.js"></script>
+<script src="data/rivals-data.js"></script>
+<script src="data/gov-data.js"></script>
+<script src="economy.js"></script>
+<script src="fiscal.js"></script>
+<script src="military.js"></script>
+<script src="defense.js"></script>
+<script src="market.js"></script>
+<script src="crypto.js"></script>
+<script src="bank.js"></script>
+<script src="gov.js"></script>
+<script src="economy-ui.js"></script>
+<script src="market-ui.js"></script>
+<script src="bank-ui.js"></script>
+<script src="gov-ui.js"></script>
+<script src="rivals.js"></script>
+<script src="data/diplomacy-data.js"></script>
+<script src="diplomacy.js"></script>
+<script src="diplomacy-econ.js"></script>
+<script src="diplomacy-ai.js"></script>
+<script src="npc-engine.js"></script>
+<script src="arms-market.js"></script>
+<script src="strategy.js"></script>
+<script src="diplomacy-ui.js"></script>
+<script src="military-ui.js"></script>
+<script src="arms-ui.js"></script>
+<script src="strategy-ui.js"></script>
+<script src="society-news.js"></script>
+<script src="live.js"></script>
+<script src="live-ui.js"></script>
+<script src="world.js"></script>
+<script src="ranking-ui.js"></script>
 <script src="script.js"></script>
+<script src="audio.js"></script>
 </body>
 </html>
